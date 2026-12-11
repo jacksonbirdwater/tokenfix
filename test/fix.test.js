@@ -133,7 +133,7 @@ test('undo will not overwrite later changes without --force', () => {
   const ids = fixIds(run(home, ['fix', '--list']).stdout);
   run(home, ['fix', '--apply', ids[DEDUPE]]);
   fs.appendFileSync(file, 'Later edit.\n');
-  const id = /\| (\d{8}T\d{6}Z-[0-9a-f]+) \|/.exec(run(home, ['undo', '--list']).stdout)[1];
+  const id = /\| (\d{8}T\d{9}Z-[0-9a-f]+) \|/.exec(run(home, ['undo', '--list']).stdout)[1];
   const r = run(home, ['undo', '--restore', id], { allowFail: true });
   assert.equal(r.status, 1);
   assert.match(r.stdout, /--force/);
@@ -142,4 +142,41 @@ test('undo will not overwrite later changes without --force', () => {
   // The state before undo was kept too.
   const kept = path.join(home, '.claude', 'tokenfix', 'backups', id, 'before-undo');
   assert.match(fs.readFileSync(kept, 'utf8'), /Later edit\./);
+});
+
+// Regression tests for bugs found by running tokenfix on independently generated sample logs.
+
+test('a rarely used MCP server gets a fix too, and two fixes to one file undo in the right order', () => {
+  const home = makeHome();
+  const projDir = path.join(home, '.claude', 'projects', '-fake-code-webapp');
+  const s2 = fs.readFileSync(path.join(projDir, '22222222-2222-4222-8222-222222222222.jsonl'), 'utf8');
+  // Nine more sessions like session 2: github is now used in 1 of 11 sessions.
+  for (let i = 0; i < 9; i++) fs.writeFileSync(path.join(projDir, `2222222${i}-copy.jsonl`), s2);
+  const cjPath = path.join(home, '.claude.json');
+  const original = fs.readFileSync(cjPath);
+  const list = run(home, ['fix', '--list']).stdout;
+  const ids = fixIds(list);
+  const github = ids['Turn off MCP server "github" in ~/code/webapp'];
+  assert.ok(github, list);
+  assert.match(list, /You did use this server a little/);
+  // Apply both ~/.claude.json fixes back to back, then undo everything.
+  run(home, ['fix', '--apply', ids[NOTION]]);
+  run(home, ['fix', '--apply', github]);
+  const proj = JSON.parse(fs.readFileSync(cjPath, 'utf8')).projects[path.join(home, 'code', 'webapp')];
+  assert.deepEqual(proj.disabledMcpServers, ['notion', 'github']);
+  run(home, ['undo', '--restore', 'all']);
+  assert.deepEqual(fs.readFileSync(cjPath), original);
+});
+
+test('a home folder given as a relative path does not make a file look like two', () => {
+  const home = makeHome();
+  const { spawnSync } = require('child_process');
+  const cli = path.join(__dirname, '..', 'scripts', 'tokenfix.js');
+  const r = spawnSync(process.execPath, [cli, 'audit', '--json', '--home', path.basename(home), '--now', '2026-12-08T12:00:00Z'], { cwd: path.dirname(home), encoding: 'utf8' });
+  const out = JSON.parse(r.stdout);
+  for (const f of out.findings.filter((x) => x.category === 'claudemd')) {
+    const [a, b] = f.title.split(' and ');
+    assert.ok(!/\.claude\/CLAUDE\.md and .*\.claude\/CLAUDE\.md/.test(f.title), f.title);
+  }
+  assert.ok(!out.findings.some((f) => f.title.includes(home)), 'paths are shown with ~');
 });

@@ -7,7 +7,7 @@
       "name": "tokenfix",
       "source": "./",
       "description": "Finds where Claude Code wastes tokens and fixes it, with diffs, backups and undo. Runs fully offline.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "productivity",
       "tags": ["tokens", "cost", "mcp"]
     }

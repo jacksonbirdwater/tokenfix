@@ -1,7 +1,7 @@
 {
   "name": "tokenfix",
   "displayName": "tokenfix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finds where Claude Code wastes tokens (unused MCP servers, bloated CLAUDE.md, repeated reads, huge tool outputs, expensive models on simple work) and fixes it, with diffs, backups and undo. Runs fully offline.",
   "author": { "name": "jacksonbirdwater", "url": "https://github.com/jacksonbirdwater" },
   "homepage": "https://github.com/jacksonbirdwater/tokenfix",

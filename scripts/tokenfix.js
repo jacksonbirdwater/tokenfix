@@ -42,7 +42,7 @@ function context(args) {
   const daysArg = args.flags.days || args._[1];
   const days = daysArg && /^\d+$/.test(String(daysArg)) ? Math.max(1, Math.min(90, Number(daysArg))) : 7;
   const dataDir = args.flags.data || path.join(loc.configDir, 'tokenfix');
-  return { home, loc, now, days, dataDir };
+  return { home: loc.home, loc, now, days, dataDir };
 }
 
 function runAnalysis(ctx) {
