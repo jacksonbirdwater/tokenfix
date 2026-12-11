@@ -1,0 +1,13 @@
+{
+  "name": "tokenfix",
+  "version": "0.1.0",
+  "description": "Claude Code plugin: find and fix wasted tokens. Offline, no dependencies.",
+  "license": "MIT",
+  "private": true,
+  "bin": { "tokenfix": "scripts/tokenfix.js" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/audit.test.js test/fix.test.js test/units.test.js",
+    "fixtures": "node test/make-fixtures.js"
+  }
+}

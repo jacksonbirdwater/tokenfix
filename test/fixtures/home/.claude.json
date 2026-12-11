@@ -1,0 +1,26 @@
+{
+  "numStartups": 42,
+  "mcpServers": {
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.example/mcp"
+    },
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "github-mcp"
+      ]
+    }
+  },
+  "projects": {
+    "__HOME__/code/webapp": {
+      "allowedTools": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true
+    }
+  }
+}
